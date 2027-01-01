@@ -1,6 +1,7 @@
 #![cfg_attr(not(debug_assertions), windows_subsystem = "windows")]
 //! The Clippy app: tray icon, window, and the commands the window can use. Recording lives in clippy-core.
 mod commands;
+mod update;
 
 use clippy_core::engine::{Engine, Event, State};
 use clippy_core::hotkeys::Action;
@@ -22,6 +23,7 @@ pub struct App {
     pub cancel: Mutex<Arc<AtomicBool>>,
     /// The background file chosen in Windows' file picker.
     pub picked: Mutex<Option<PathBuf>>,
+    pub updates: Mutex<update::Updates>,
 }
 
 /// `None` follows Windows.
@@ -107,12 +109,14 @@ fn main() {
     tauri::Builder::default()
         .plugin(tauri_plugin_single_instance::init(|app, _, _| open_window(app)))
         .plugin(tauri_plugin_autostart::Builder::new().args(["--hidden"]).build())
+        .plugin(update::plugin())
         .invoke_handler(tauri::generate_handler![
             commands::ready, commands::snapshot, commands::thumb, commands::apply_settings, commands::check_hotkey, commands::pause_keys,
             commands::set_autostart, commands::press, commands::star, commands::rename, commands::delete, commands::restore, commands::clear_deleted, commands::reveal,
             commands::open_folder, commands::pick_folder, commands::plan, commands::share, commands::save_trim, commands::cancel_export,
             commands::limit_effect, commands::open_apps, commands::microphones, commands::monitors,
             commands::set_background, commands::pick_background, commands::picked_picture, commands::make_moving_background, commands::outline, commands::open_outline_settings,
+            update::check_update, update::update_later, update::install_update,
         ])
         .setup(move |app| {
             let dir = std::env::var_os("CLIPPY_DATA").map(PathBuf::from).map_or_else(|| app.path().app_data_dir(), Ok)?;
@@ -169,7 +173,7 @@ fn main() {
                     let _ = app.asset_protocol_scope().allow_directory(d, false);
                 }
             }
-            app.manage(App { engine, settings: Mutex::new(settings), settings_file, cancel: Default::default(), picked: Default::default() });
+            app.manage(App { engine, settings: Mutex::new(settings), settings_file, cancel: Default::default(), picked: Default::default(), updates: Default::default() });
             if !hidden {
                 open_window(app.handle());
             }

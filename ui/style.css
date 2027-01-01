@@ -228,8 +228,20 @@ select option { background: var(--mat); color: var(--ink); }
 :is(.wall, .placer) > * { display: block; width: 100%; height: 100%; object-fit: var(--fit, cover); object-position: var(--px, 50%) var(--py, 50%); transform: scale(var(--zoom, 1)); transform-origin: var(--px, 50%) var(--py, 50%); }
 .placer { width: 100%; overflow: hidden; border-radius: 6px; background: var(--mat); cursor: grab; touch-action: none; }
 .placer:active { cursor: grabbing; }
-.links { display: flex; gap: 14px; }
+.links { display: flex; align-items: baseline; gap: 14px; }
 .has-wall :is(.bar, .live h1, .live p, .shelf-head, .empty, .grid) { text-shadow: 0 0 2px var(--mat), 0 0 7px var(--mat), 0 0 14px var(--mat); }
+
+/* A newer version is ready */
+.update { display: flex; align-items: center; gap: 10px; margin-bottom: 18px; padding: 14px 14px 14px 18px; border-radius: 8px; background: var(--ink); color: var(--mat); animation: update-in .45s var(--out); }
+.update > div { flex: 1; }
+.update strong { font: 600 17px var(--head); }
+.update p { opacity: .78; }
+.update .btn { background: none; box-shadow: inset 0 0 0 1px currentColor; }
+.update .btn.primary { min-width: 168px; background: var(--mat); color: var(--ink); font-variant-numeric: tabular-nums; }
+.update .btn:hover { background: var(--mark-over); }
+.update .btn.primary:hover { background: var(--mat-top); }
+.update .btn:disabled { opacity: .8; }
+@keyframes update-in { from { opacity: 0; transform: translateY(-14px); } }
 
 /* Clips waiting in the Recycle Bin */
 .bin { display: flex; align-items: center; gap: 10px; margin-bottom: 16px; padding: 10px 10px 10px 16px; border-radius: 8px; background: var(--mat-up); }

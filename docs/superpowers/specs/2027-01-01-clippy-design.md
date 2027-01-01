@@ -32,7 +32,7 @@ Hit a key, get the clip, drop it in Discord, without the weight of Medal or Over
 - Hotkeys through RegisterHotKey only (no keyboard hook).
 - Detection uses only process names/paths, window geometry and installed-game lists.
 - If a game blocks capture, say so. Do not work around it.
-- No account, no uploads, no telemetry, no network requests.
+- No account, no uploads, no telemetry. The update check is the only network request (see 0.5.0).
 
 ## Non-goals
 Streaming, cloud, social features, in-game overlay, kill/event detection, macOS/Linux.
@@ -57,3 +57,9 @@ Module layout, replay buffer format, encoder API, visual details, file naming, s
 - Record desktop: one button and a shortcut (Ctrl+Alt+F9, can be changed) start and stop it. Never automatic. Replaces the game capture while it runs, so the cost stays the same. Sound comes from the default speakers plus Windows' calls device when that is a different one.
 - Backgrounds may be GIFs or videos, turned into a silent H.264 loop (1080p, 30 fps, 60 seconds at most) that only plays while the window has focus. Fill or show all, zoom, and drag to place.
 - Deleted view: lists clips Clippy put in the Recycle Bin, with Restore, Undo and Clear. Clear asks first and only touches Clippy's own clips.
+
+## Added 2027-01-01, version 0.5.0
+- Update check: reads `latest.json` from the newest GitHub release when the window opens, at most every 12 hours, never while a game or desktop recording runs, and not at all when switched off.
+- A bar at the top of the window offers Install now or Later. Never a popup, never by itself.
+- Updates are signed, and the signature covers the version, so an altered or older file is refused. The private key is never in the repository.
+- All of it is in `src-tauri/src/update.rs`. The safety test fails if another file goes online.

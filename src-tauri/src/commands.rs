@@ -14,7 +14,7 @@ use tauri::ipc::{InvokeBody, Request, Response};
 use tauri::{AppHandle, Emitter, Manager, State, WebviewWindow};
 use tauri_plugin_autostart::ManagerExt;
 
-type R<T> = Result<T, String>;
+pub type R<T> = Result<T, String>;
 
 #[derive(Serialize)]
 pub struct Snapshot {

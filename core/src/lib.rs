@@ -41,6 +41,12 @@ mod safety {
                     *seen += 1;
                     let text = std::fs::read_to_string(&p).unwrap();
                     let code = text.split("mod safety {").next().unwrap();
+                    // One file looks for updates. Nothing else may go online.
+                    if p.file_name().unwrap() != "update.rs" {
+                        for f in ["reqwest", "tauri_plugin_updater", "http://", "https://"] {
+                            assert!(!code.contains(f), "{} uses {f}", p.display());
+                        }
+                    }
                     for f in FORBIDDEN {
                         assert!(!code.contains(f), "{} uses {f}", p.display());
                     }

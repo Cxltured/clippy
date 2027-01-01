@@ -1,5 +1,6 @@
 import { $, app, call, el, listen, note, paint, size, tryCall } from './api.js';
 import { redraw, refresh, setTheme } from './main.js';
+import { checkUpdate } from './update.js';
 import { chooseWall, place, placer, removeWall } from './wall.js';
 
 const box = $('settings'), body = $('settings-body');
@@ -260,8 +261,23 @@ function draw() {
       el('ul.apps', { id: 'open-apps' })),
     overlay(),
     el('section', {}, el('h3', {}, 'Look'), look(), background(), toggle('animations', 'Animations'), el('div', { id: 'outline' })),
-    el('section', {}, el('h3', {}, 'Windows'), row('Open Clippy when Windows starts', auto, 'It starts quietly in the tray.'), el('p.meta', {}, `Clippy ${app.version}. Nothing leaves your PC.`)));
+    el('section', {}, el('h3', {}, 'Windows'), row('Open Clippy when Windows starts', auto, 'It starts quietly in the tray.'), updates()));
   drawKeys(); drawStorage(); memory(); drawMics(); drawMonitors(); drawOutline();
+}
+
+function updates() {
+  const said = el('span.meta', { role: 'status' });
+  const check = el('button.link', { onclick: async () => {
+    check.disabled = true; said.textContent = 'Checking';
+    try {
+      const v = await checkUpdate(true);
+      said.textContent = v ? '' : 'You have the newest version';
+      if (v) { close(); document.querySelector('.page').scrollTo({ top: 0 }); }
+    } catch (e) { said.textContent = ''; note(e, true); }
+    check.disabled = false;
+  } }, 'Check now');
+  return el('div', { id: 'updates' }, toggle('updates', 'Look for updates', 'Asks Clippy\'s GitHub page for the newest version when you open this window, at most twice a day and never while you play. Clippy doesn\'t go online for anything else, and your clips stay on your PC.'),
+    row(`Clippy ${app.version}`, el('div.links', {}, said, check)));
 }
 
 async function drawMonitors() {

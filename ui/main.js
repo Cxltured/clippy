@@ -3,9 +3,10 @@ import { cutTo, drawLive } from './live.js';
 import { drawLibrary, tileFor } from './library.js';
 import { playerOpen, progress, replaceClip } from './player.js';
 import './settings.js';
+import { checkUpdate, drawUpdate } from './update.js';
 import { drawWall } from './wall.js';
 
-export function redraw() { document.documentElement.classList.toggle('calm', calm()); drawLive(); drawLibrary(); drawWall(); }
+export function redraw() { document.documentElement.classList.toggle('calm', calm()); drawLive(); drawLibrary(); drawWall(); drawUpdate(); }
 
 export async function refresh() {
   Object.assign(app, await call('snapshot'));
@@ -13,12 +14,12 @@ export async function refresh() {
   replaceClip(app.clips);
 }
 
-listen('state', e => { app.state = e.payload; drawLive(); });
+listen('state', e => { app.state = e.payload; drawLive(); drawUpdate(); });
 listen('library', refresh);
 listen('progress', e => progress(e.payload));
 listen('saved', async e => { await refresh(); if (!playerOpen()) cutTo(tileFor(e.payload)); });
 // Files may have been moved or deleted in Explorer meanwhile.
-addEventListener('focus', refresh);
+addEventListener('focus', async () => { await refresh(); checkUpdate(); });
 
 $('win-min').onclick = () => win.minimize();
 $('win-max').onclick = () => win.toggleMaximize();
@@ -42,4 +43,4 @@ export async function setTheme(theme, from) {
 $('theme').onclick = e => setTheme(matchMedia('(prefers-color-scheme: light)').matches ? 'dark' : 'light', e.currentTarget);
 addEventListener('contextmenu', e => { if (!e.target.matches('input')) e.preventDefault(); });
 
-refresh().finally(() => requestAnimationFrame(() => requestAnimationFrame(() => call('ready'))));
+refresh().finally(() => requestAnimationFrame(() => requestAnimationFrame(() => { call('ready'); checkUpdate(); })));

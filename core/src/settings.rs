@@ -69,6 +69,8 @@ pub struct Settings {
     /// Allow the popup on the screen the game is on. Off by default: it can cost frames.
     pub popup_over_game: bool,
     pub sound: bool,
+    /// Look for a newer Clippy on its GitHub page.
+    pub updates: bool,
     /// Lower-case exe names.
     pub added_games: Vec<String>,
     pub ignored_apps: Vec<String>,
@@ -108,6 +110,7 @@ impl Default for Settings {
             popup: false,
             popup_over_game: false,
             sound: true,
+            updates: true,
             added_games: vec![],
             ignored_apps: vec![],
         }
