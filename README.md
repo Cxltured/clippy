@@ -21,15 +21,8 @@ checks the Windows version itself. Both are built into Windows. It never:
 - goes online while you play
 - looks at the pixels to decide anything, which is what bots do
 
-A test in `core/src/lib.rs` fails if code that could do these things is added, or if any file other than the update check
-goes online. No recorder can promise what a game's
+A test in `core/src/lib.rs` fails if code that could do these things is added. No recorder can promise what a game's
 publisher will allow, so check the rules for tournaments and similar events.
-
-## Updates
-When you open Clippy's window, it asks this GitHub page for the newest version, at most twice a day and never while a game
-is open. If there is one, the window offers **Install now** or **Later**. Nothing installs by itself. Updates carry a
-signature, and Clippy refuses any file that doesn't match it. That check is the only time Clippy goes online, and you can
-turn it off in settings. Versions before 0.5.0 don't have it, so install 0.5.0 by hand.
 
 ## Needs
 Windows 10 version 2004 or later, and a graphics card with a video encoder (almost all NVIDIA, AMD and Intel ones).
@@ -59,6 +52,5 @@ cargo test
 npx @tauri-apps/cli@2.13.1 build
 ```
 
-The installer lands in `target\release\bundle\nsis`. Releases are built with `--config src-tauri/release.conf.json`, which also
-signs the update and needs the private key. `cargo run --release --example engine_check -- <empty folder>` runs
+The installer lands in `target\release\bundle\nsis`. `cargo run --release --example engine_check -- <empty folder>` runs
 the recorder against a stand-in game.
